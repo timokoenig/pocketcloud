@@ -129,7 +129,7 @@ pub async fn image_digests(docker: &Docker, project: &str) -> Vec<String> {
         for c in cs {
             if let Ok(info) = docker.inspect_container(&c.id, None).await {
                 let image_id = info.image.unwrap_or_default();
-                if let Ok(img) = docker.inspect_image(&image_id).await {
+                if let Ok(img) = docker.inspect_image(&image_id, None::<bollard::query_parameters::InspectImageOptions>).await {
                     let digest = img.repo_digests.and_then(|d| d.first().cloned()).unwrap_or(image_id);
                     out.push(format!("{}: {digest}", c.service));
                 }

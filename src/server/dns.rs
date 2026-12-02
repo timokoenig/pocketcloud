@@ -232,7 +232,9 @@ async fn answer_public(query: &[u8], zone: &PublicZone) -> Option<Vec<u8>> {
                 RecordType::TXT | RecordType::ANY => {
                     let values = zone.txt.get(domain).await;
                     for v in values {
-                        resp.add_answer(Record::from_rdata(apex.clone(), 60, RData::TXT(rdata::TXT::new(vec![v]))));
+                        if let Ok(txt) = rdata::TXT::try_from(v) {
+                            resp.add_answer(Record::from_rdata(apex.clone(), 60, RData::TXT(txt)));
+                        }
                     }
                     if resp.answers.is_empty() {
                         resp.add_authority(soa(&apex, domain).ok()?);
